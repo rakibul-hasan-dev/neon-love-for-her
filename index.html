@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Under The Same Sky • পাখি ✨</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Hind+Siliguri:wght@400;500;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at bottom, #1b1530 0%, #0d0a1a 60%, #06040d 100%);
+      font-family: 'Hind Siliguri', sans-serif;
+      color: #f8eff6;
+      user-select: none;
+      perspective: 1000px;
+    }
+
+    /* পেছনের তারা ও সাকুরা ক্যানভাস */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* হালকা অরোরা গ্লো */
+    .aurora {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 1;
+      animation: pulseGlow 8s ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      background: #ff7eb3;
+      top: -120px;
+      left: -80px;
+    }
+    .aurora-2 {
+      background: #7a5af8;
+      bottom: -140px;
+      right: -80px;
+      animation-delay: 3s;
+    }
+
+    /* অ্যাস্থেটিক গ্লাস কার্ড */
+    .card-wrapper {
+      position: relative;
+      z-index: 5;
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      transition: transform 0.15s ease-out;
+      transform-style: preserve-3d;
+    }
+
+    .aesthetic-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 214, 232, 0.22);
+      border-radius: 28px;
+      padding: 38px 30px;
+      text-align: center;
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.55),
+        inset 0 0 25px rgba(255, 182, 213, 0.06);
+    }
+
+    /* উপরের ছোট চাঁদ ও তারা আইকন */
+    .celestial-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: #f7b2d9;
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #f7b2d9, transparent);
+      margin: 0 auto 20px;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      background: linear-gradient(120deg, #fff5fa 20%, #ffb8d9 60%, #e0c3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .letter-text {
+      font-size: 1.08rem;
+      line-height: 1.75;
+      color: #ebd9e6;
+      min-height: 62px;
+      font-weight: 400;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #ffb8d9;
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink 0.9s infinite;
+    }
+
+    /* নিচের মিনিমাল বাটন */
+    .next-btn {
+      margin-top: 26px;
+      background: rgba(255, 184, 217, 0.12);
+      color: #ffd6e8;
+      border: 1px solid rgba(255, 184, 217, 0.35);
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .next-btn:hover {
+      background: rgba(255, 184, 217, 0.24);
+      border-color: #ffb8d9;
+      box-shadow: 0 0 20px rgba(255, 158, 205, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .subtle-hint {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: rgba(235, 217, 230, 0.5);
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.95); opacity: 0.22; }
+      100% { transform: scale(1.1); opacity: 0.35; }
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="skyCanvas"></canvas>
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+
+  <div class="card-wrapper" id="cardWrapper">
+    <div class="aesthetic-card">
+      <div class="celestial-mark">✦ midnight serenade ✦</div>
+      <div class="divider"></div>
+      <h1>আমার প্রিয় পাখি</h1>
+      <p class="letter-text"><span id="typedText"></span><span class="cursor"></span></p>
+      <button class="next-btn" id="nextBtn" type="button">আরেকটি চিঠি খোলো 🌙</button>
+      <div class="subtle-hint">আকাশে মাউস নাড়ালে তারাগুলো জুড়ে যাবে ✨</div>
+    </div>
+  </div>
+
+  <script>
+    // ১. ক্যানভাসে তারা + কনস্টেলেশন + ঝরে পড়া সাকুরা পাপড়ি
+    const canvas = document.getElementById("skyCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const mouse = { x: null, y: null };
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+      }
+    });
+
+    // তারা তৈরি
+    const stars = Array.from({ length: 75 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 1.8 + 0.6,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      alpha: Math.random() * 0.7 + 0.3
+    }));
+
+    // সাকুরা পাপড়ি তৈরি
+    const petals = Array.from({ length: 22 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() * 6 + 5,
+      speedY: Math.random() * 0.9 + 0.5,
+      speedX: Math.random() * 0.8 - 0.4,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.03
+    }));
+
+    function drawPetal(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-p.size, -p.size, -p.size * 1.4, p.size * 0.8, 0, p.size * 1.4);
+      ctx.bezierCurveTo(p.size * 1.4, p.size * 0.8, p.size, -p.size, 0, 0);
+      ctx.fillStyle = "rgba(255, 183, 213, 0.55)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, width, height);
+
+      // তারা আঁকা ও মাউসের সাথে কনস্টেলেশন লাইন তৈরি
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+
+        if (s.x < 0) s.x = width;
+        if (s.x > width) s.x = 0;
+        if (s.y < 0) s.y = height;
+        if (s.y > height) s.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 250, ${s.alpha})`;
+        ctx.fill();
+
+        if (mouse.x !== null) {
+          const dx = s.x - mouse.x;
+          const dy = s.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(255, 184, 217, ${(1 - dist / 135) * 0.45})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // সাকুরা পাপড়ি ভাসানো
+      for (const p of petals) {
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.angle) * 0.3;
+        p.angle += p.spin;
+
+        if (p.y > height + 20) {
+          p.y = -15;
+          p.x = Math.random() * width;
+        }
+        drawPetal(p);
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+    animateSky();
+
+    // ২. কার্ডে হালকা 3D টিল্ট ইফেক্ট
+    const cardWrapper = document.getElementById("cardWrapper");
+    document.addEventListener("mousemove", (e) => {
+      const xAxis = (window.innerWidth / 2 - e.pageX) / 28;
+      const yAxis = (window.innerHeight / 2 - e.pageY) / 28;
+      cardWrapper.style.transform = `rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
+    });
+
+    // ৩. টাইপরাইটার চিঠি
+    const letters = [
+      "রাতের আকাশে যতগুলো তারা আছে, তার চেয়েও বেশি শান্তি খুঁজে পাই তোমার ওই এক চিলতে হাসিতে।",
+      "হাজার ব্যস্ততার মাঝেও দিনশেষে সবচেয়ে প্রিয় অনুভূতিটার নাম শুধুই তুমি, পাখি।",
+      "একই আকাশের নিচে আছি—এটাই যেন আমার প্রতিদিনের সবচেয়ে সুন্দর কাব্য।",
+      "সবসময় এমনই স্নিগ্ধ আর হাসিখুশি থেকো; তোমার পাশে থাকাটাই আমার সবচেয়ে বড় প্রাপ্তি।"
+    ];
+
+    let letterIndex = 0;
+    let charIndex = 0;
+    let typingTimer;
+    const typedEl = document.getElementById("typedText");
+
+    function typeLetter(text) {
+      clearTimeout(typingTimer);
+      typedEl.textContent = "";
+      charIndex = 0;
+
+      function step() {
+        if (charIndex < text.length) {
+          typedEl.textContent += text.charAt(charIndex);
+          charIndex++;
+          typingTimer = setTimeout(step, 38);
+        }
+      }
+      step();
+    }
+
+    typeLetter(letters[0]);
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      letterIndex = (letterIndex + 1) % letters.length;
+      typeLetter(letters[letterIndex]);
+    });
+  </script>
+</body>
+</html>
